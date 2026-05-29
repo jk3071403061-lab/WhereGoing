@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>换灵感状态 - 等会儿去哪</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* 玻璃拟态效果加强 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* 雨雾蓝渐变背景模拟 */
+        .misty-rain-bg {
+            background: linear-gradient(135deg, #f7f9fb 0%, #dde1ff 100%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#454650",
+                        "background": "#f7f9fb",
+                        "outline": "#767681",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#eceef0",
+                        "primary": "#4b5a9c",
+                        "outline-variant": "#c6c5d2",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "surface-container-low": "#f2f4f6",
+                        "tertiary-fixed": "#dbe2fa",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#191c1e",
+                        "secondary": "#735c00",
+                        "secondary-fixed": "#ffe086",
+                        "tertiary": "#575e72",
+                        "surface-variant": "#e0e3e5",
+                        "inverse-primary": "#b8c4ff",
+                        "on-surface": "#191c1e",
+                        "on-primary-container": "#354484",
+                        "inverse-surface": "#2d3133",
+                        "on-secondary-container": "#725b00",
+                        "on-secondary-fixed-variant": "#574500",
+                        "surface-dim": "#d8dadc",
+                        "primary-fixed": "#dde1ff",
+                        "on-tertiary-fixed": "#141b2c",
+                        "surface-container-highest": "#e0e3e5",
+                        "surface-tint": "#4b5a9c",
+                        "secondary-fixed-dim": "#eac33e",
+                        "surface-container-high": "#e6e8ea",
+                        "on-secondary-fixed": "#231b00",
+                        "surface": "#f7f9fb",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f7f9fb",
+                        "on-tertiary-fixed-variant": "#3f4759",
+                        "primary-container": "#a5b4fc",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#eff1f3",
+                        "tertiary-fixed-dim": "#bfc6dd",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#b0b7ce",
+                        "on-primary-fixed-variant": "#334282",
+                        "on-primary-fixed": "#001354",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-tertiary-container": "#41485b",
+                        "secondary-container": "#fcd34d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-gap": "16px",
+                        "section-margin": "32px",
+                        "container-padding": "24px",
+                        "card-gutter": "12px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "body-sm": ["Hanken Grotesk"],
+                        "title-md": ["Hanken Grotesk"],
+                        "label-md": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background min-h-screen flex items-center justify-center p-4">
+<!-- 中尺寸服务卡片 (比例约 2:1 或 2:2，这里采用常见的 2:2 比例适配内容) -->
+<div class="misty-rain-bg w-[320px] h-[320px] rounded-[24px] shadow-[0_12px_40px_rgba(165,180,252,0.1)] relative overflow-hidden flex flex-col justify-between p-5">
+<!-- 装饰性背景元素：极简画框/展览元素 -->
+<div class="absolute top-0 right-0 w-32 h-32 opacity-10 pointer-events-none transform translate-x-4 -translate-y-4">
+<svg fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<rect height="80" stroke="#4b5a9c" stroke-width="2" width="80" x="10" y="10"></rect>
+<rect height="50" stroke="#4b5a9c" stroke-width="1" width="50" x="25" y="25"></rect>
+<path d="M10 10L90 90" stroke="#4b5a9c" stroke-width="1"></path>
+</svg>
+</div>
+<!-- 顶部区域：标题和刷新图标 -->
+<div class="flex justify-between items-start z-10">
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">museum</span>
+                换个雨天去处
+            </span>
+<!-- 换一换/刷新按钮 -->
+<button class="w-8 h-8 rounded-full glass-card flex items-center justify-center hover:bg-white/80 transition-colors">
+<span class="material-symbols-outlined text-primary text-[18px]">refresh</span>
+</button>
+</div>
+<!-- 核心推荐区域 -->
+<div class="flex-1 flex flex-col justify-center z-10 mt-2">
+<h1 class="font-display-lg text-display-lg text-on-surface mb-1">看个小展</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">室内慢逛，避开这一阵雨</p>
+<!-- 小标签 (胶囊样式) -->
+<div class="flex gap-2">
+<span class="bg-primary-container/30 text-primary px-3 py-1 rounded-full font-label-md text-label-md backdrop-blur-md border border-white/40">
+                    展览 · 1-2 小时
+                </span>
+</div>
+</div>
+<!-- 底部区域：主按钮 -->
+<div class="z-10 mt-auto">
+<button class="w-full bg-gradient-to-r from-primary to-surface-tint text-on-primary py-3 rounded-full font-title-md text-title-md shadow-md hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                查看地点
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,445 @@
+import {
+  ActivityCategory,
+  ActivitySuggestion,
+  DecisionType,
+  TimePrecision,
+  WeatherDecision
+} from './WeatherState';
+
+export enum HomeWeatherTone {
+  RAIN = 'rain',
+  SUNLIGHT = 'sunlight',
+  CLOUDY = 'cloudy',
+  FOG = 'fog',
+  HAZE = 'haze',
+  ALERT = 'alert',
+  SAFETY = 'safety',
+  LIMITED = 'limited'
+}
+
+export interface HomeWeatherVisual {
+  tone: HomeWeatherTone;
+  statusLabel: string;
+  weatherIconText: string;
+  backgroundColor: string;
+  cardColor: string;
+  primaryColor: string;
+  accentColor: string;
+  textColor: string;
+  mutedTextColor: string;
+  outlineColor: string;
+  isSafetyFocused: boolean;
+}
+
+export interface HomeActivityItem {
+  category: ActivityCategory;
+  displayName: string;
+  ctaText: string;
+  selected: boolean;
+  outdoorRestricted: boolean;
+  supportText: string;
+}
+
+export interface StageFourSelectionContract {
+  category: ActivityCategory;
+  activityDisplayName: string;
+  ctaText: string;
+  weatherDecisionType: DecisionType;
+  weatherHeadline: string;
+  restrictOutdoor: boolean;
+  cityName: string | null;
+  updatedAt: string;
+  nextStageHint: string;
+}
+
+export interface HomeWeatherUiState {
+  visual: HomeWeatherVisual;
+  cityLine: string;
+  windowTitle: string;
+  windowEvidence: string;
+  precisionLabel: string;
+  timelineItems: string[];
+  activityItems: HomeActivityItem[];
+  primaryCtaText: string;
+  primaryCtaEnabled: boolean;
+  selectedCategory: ActivityCategory | null;
+  selectionContract: StageFourSelectionContract | null;
+  safetyNote: string;
+  alertText: string;
+  footerText: string;
+}
+
+const NEXT_STAGE_HINT = '附近地点将在下一阶段接入';
+const EMPTY_CTA_TEXT = '先选一个想做的事';
+
+const RAIN_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.RAIN,
+  statusLabel: '雨势窗口',
+  weatherIconText: '雨',
+  backgroundColor: '#EEF3FF',
+  cardColor: '#FAFCFF',
+  primaryColor: '#4B5A9C',
+  accentColor: '#F0C84B',
+  textColor: '#151A2D',
+  mutedTextColor: '#5F6680',
+  outlineColor: '#C9D3F2',
+  isSafetyFocused: false
+};
+
+const SUNLIGHT_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.SUNLIGHT,
+  statusLabel: '日照窗口',
+  weatherIconText: '晴',
+  backgroundColor: '#FFF4DA',
+  cardColor: '#FFFDF7',
+  primaryColor: '#D98200',
+  accentColor: '#3A7CA5',
+  textColor: '#1F2738',
+  mutedTextColor: '#735E3B',
+  outlineColor: '#F0C36A',
+  isSafetyFocused: false
+};
+
+const CLOUDY_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.CLOUDY,
+  statusLabel: '稳定出发',
+  weatherIconText: '云',
+  backgroundColor: '#F3F5F1',
+  cardColor: '#FCFDF9',
+  primaryColor: '#596B5D',
+  accentColor: '#7D8FA3',
+  textColor: '#172018',
+  mutedTextColor: '#5D675E',
+  outlineColor: '#D1D8CF',
+  isSafetyFocused: false
+};
+
+const FOG_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.FOG,
+  statusLabel: '能见度限制',
+  weatherIconText: '雾',
+  backgroundColor: '#F1F4F3',
+  cardColor: '#FBFCFC',
+  primaryColor: '#65706A',
+  accentColor: '#9BA7AF',
+  textColor: '#17201D',
+  mutedTextColor: '#626C67',
+  outlineColor: '#D5DBD8',
+  isSafetyFocused: true
+};
+
+const HAZE_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.HAZE,
+  statusLabel: '空气限制',
+  weatherIconText: '霾',
+  backgroundColor: '#F6F0E5',
+  cardColor: '#FFFDF7',
+  primaryColor: '#8A6E3D',
+  accentColor: '#718096',
+  textColor: '#231E17',
+  mutedTextColor: '#71644F',
+  outlineColor: '#E4D4B6',
+  isSafetyFocused: true
+};
+
+const ALERT_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.ALERT,
+  statusLabel: '天气预警',
+  weatherIconText: '警',
+  backgroundColor: '#FFF0EE',
+  cardColor: '#FFFBFA',
+  primaryColor: '#B93A32',
+  accentColor: '#715B52',
+  textColor: '#271412',
+  mutedTextColor: '#7A5E58',
+  outlineColor: '#F0B4AC',
+  isSafetyFocused: true
+};
+
+const SAFETY_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.SAFETY,
+  statusLabel: '安全限制',
+  weatherIconText: '稳',
+  backgroundColor: '#F5F1EA',
+  cardColor: '#FFFDF9',
+  primaryColor: '#6F5D4B',
+  accentColor: '#77858F',
+  textColor: '#211A15',
+  mutedTextColor: '#6B6258',
+  outlineColor: '#DDD0BF',
+  isSafetyFocused: true
+};
+
+const LIMITED_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.LIMITED,
+  statusLabel: '可信降级',
+  weatherIconText: '降',
+  backgroundColor: '#F2F3F5',
+  cardColor: '#FFFFFF',
+  primaryColor: '#626B73',
+  accentColor: '#8C7A5C',
+  textColor: '#1B2024',
+  mutedTextColor: '#697178',
+  outlineColor: '#D8DDE1',
+  isSafetyFocused: true
+};
+
+export function getDecisionVisual(decisionType: DecisionType): HomeWeatherVisual {
+  switch (decisionType) {
+    case DecisionType.RAIN:
+      return RAIN_VISUAL;
+    case DecisionType.SUNLIGHT:
+      return SUNLIGHT_VISUAL;
+    case DecisionType.CLOUDY_OVERCAST:
+      return CLOUDY_VISUAL;
+    case DecisionType.FOG:
+      return FOG_VISUAL;
+    case DecisionType.HAZE:
+      return HAZE_VISUAL;
+    case DecisionType.ALERT:
+      return ALERT_VISUAL;
+    case DecisionType.DATA_LIMITED:
+      return LIMITED_VISUAL;
+    case DecisionType.DUST:
+    case DecisionType.SNOW_OR_ICE:
+    case DecisionType.HOT_COLD_WINDY:
+      return SAFETY_VISUAL;
+    default:
+      return LIMITED_VISUAL;
+  }
+}
+
+export function getActivityCtaText(category: ActivityCategory): string {
+  switch (category) {
+    case ActivityCategory.BOOKSTORE:
+      return '查看附近书店';
+    case ActivityCategory.CAFE:
+      return '查看附近咖啡馆';
+    case ActivityCategory.CINEMA:
+      return '查看附近电影院';
+    case ActivityCategory.MUSEUM:
+      return '查看附近博物馆';
+    case ActivityCategory.PARK:
+      return '查看附近公园';
+    case ActivityCategory.ATTRACTION:
+      return '查看附近景点';
+    case ActivityCategory.SHOPPING_CENTER:
+      return '查看附近商场';
+    case ActivityCategory.LIBRARY:
+      return '查看附近图书馆';
+    default:
+      return EMPTY_CTA_TEXT;
+  }
+}
+
+export function buildStageFourSelection(
+  decision: WeatherDecision,
+  selectedCategory: ActivityCategory | null
+): StageFourSelectionContract | null {
+  if (selectedCategory === null || !containsActivity(decision, selectedCategory)) {
+    return null;
+  }
+  return {
+    category: selectedCategory,
+    activityDisplayName: displayNameFor(decision, selectedCategory),
+    ctaText: getActivityCtaText(selectedCategory),
+    weatherDecisionType: decision.decisionType,
+    weatherHeadline: decision.headline,
+    restrictOutdoor: decision.restrictOutdoor,
+    cityName: decision.cityName,
+    updatedAt: decision.updatedAt,
+    nextStageHint: NEXT_STAGE_HINT
+  };
+}
+
+export function buildHomeWeatherUiState(
+  decision: WeatherDecision,
+  selectedCategory: ActivityCategory | null
+): HomeWeatherUiState {
+  const visual: HomeWeatherVisual = getDecisionVisual(decision.decisionType);
+  const safeSelected: ActivityCategory | null =
+    selectedCategory !== null && containsActivity(decision, selectedCategory) ? selectedCategory : null;
+  const activityItems: HomeActivityItem[] = buildActivityItems(decision, safeSelected);
+  const contract: StageFourSelectionContract | null = buildStageFourSelection(decision, safeSelected);
+  const ctaText: string = contract === null ? EMPTY_CTA_TEXT : contract.ctaText;
+
+  return {
+    visual,
+    cityLine: decision.cityName ?? '当前位置',
+    windowTitle: decision.headline,
+    windowEvidence: decision.evidence,
+    precisionLabel: precisionLabel(decision.timePrecision),
+    timelineItems: buildTimelineItems(decision),
+    activityItems,
+    primaryCtaText: ctaText,
+    primaryCtaEnabled: contract !== null,
+    selectedCategory: safeSelected,
+    selectionContract: contract,
+    safetyNote: safetyNote(decision, visual),
+    alertText: alertText(decision),
+    footerText: `数据更新：${decision.updatedAt}`
+  };
+}
+
+function buildActivityItems(
+  decision: WeatherDecision,
+  selectedCategory: ActivityCategory | null
+): HomeActivityItem[] {
+  const normalized: ActivitySuggestion[] = normalizedActivities(decision);
+  const items: HomeActivityItem[] = [];
+  for (let i = 0; i < normalized.length; i++) {
+    const category: ActivityCategory = normalized[i].category;
+    items.push({
+      category,
+      displayName: normalized[i].displayName,
+      ctaText: getActivityCtaText(category),
+      selected: selectedCategory === category,
+      outdoorRestricted: decision.restrictOutdoor && isOutdoorCategory(category),
+      supportText: supportTextFor(category, decision.restrictOutdoor)
+    });
+  }
+  return items;
+}
+
+function normalizedActivities(decision: WeatherDecision): ActivitySuggestion[] {
+  const result: ActivitySuggestion[] = [];
+  for (let i = 0; i < decision.recommendedActivities.length && result.length < 3; i++) {
+    result.push(decision.recommendedActivities[i]);
+  }
+
+  const fallback: ActivityCategory[] = [
+    ActivityCategory.BOOKSTORE,
+    ActivityCategory.CAFE,
+    ActivityCategory.CINEMA,
+    ActivityCategory.SHOPPING_CENTER,
+    ActivityCategory.LIBRARY
+  ];
+  for (let j = 0; j < fallback.length && result.length < 3; j++) {
+    if (!containsSuggestion(result, fallback[j])) {
+      result.push({
+        category: fallback[j],
+        displayName: displayNameForCategory(fallback[j])
+      });
+    }
+  }
+  return result;
+}
+
+function containsSuggestion(suggestions: ActivitySuggestion[], category: ActivityCategory): boolean {
+  for (let i = 0; i < suggestions.length; i++) {
+    if (suggestions[i].category === category) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function containsActivity(decision: WeatherDecision, category: ActivityCategory): boolean {
+  for (let i = 0; i < decision.recommendedActivities.length; i++) {
+    if (decision.recommendedActivities[i].category === category) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function displayNameFor(decision: WeatherDecision, category: ActivityCategory): string {
+  for (let i = 0; i < decision.recommendedActivities.length; i++) {
+    if (decision.recommendedActivities[i].category === category) {
+      return decision.recommendedActivities[i].displayName;
+    }
+  }
+  return displayNameForCategory(category);
+}
+
+function displayNameForCategory(category: ActivityCategory): string {
+  switch (category) {
+    case ActivityCategory.BOOKSTORE:
+      return '躲进书店';
+    case ActivityCategory.CAFE:
+      return '找家咖啡馆坐坐';
+    case ActivityCategory.CINEMA:
+      return '看场电影';
+    case ActivityCategory.MUSEUM:
+      return '逛博物馆或美术馆';
+    case ActivityCategory.PARK:
+      return '去公园走走';
+    case ActivityCategory.ATTRACTION:
+      return '看看附近景点';
+    case ActivityCategory.SHOPPING_CENTER:
+      return '逛室内商场';
+    case ActivityCategory.LIBRARY:
+      return '去图书馆待一会儿';
+    default:
+      return '选择一个活动';
+  }
+}
+
+function isOutdoorCategory(category: ActivityCategory): boolean {
+  return category === ActivityCategory.PARK || category === ActivityCategory.ATTRACTION;
+}
+
+function supportTextFor(category: ActivityCategory, restrictOutdoor: boolean): string {
+  if (restrictOutdoor && isOutdoorCategory(category)) {
+    return '当前天气下请缩短户外停留';
+  }
+  switch (category) {
+    case ActivityCategory.BOOKSTORE:
+    case ActivityCategory.LIBRARY:
+      return '安静停留';
+    case ActivityCategory.CAFE:
+      return '坐坐避一会儿';
+    case ActivityCategory.CINEMA:
+      return '室内 1-2 小时';
+    case ActivityCategory.MUSEUM:
+      return '室内慢逛';
+    case ActivityCategory.PARK:
+    case ActivityCategory.ATTRACTION:
+      return '短时户外';
+    case ActivityCategory.SHOPPING_CENTER:
+      return '室内走走';
+    default:
+      return '适合短暂停留';
+  }
+}
+
+function precisionLabel(precision: TimePrecision): string {
+  switch (precision) {
+    case TimePrecision.MINUTE:
+      return '分钟级依据';
+    case TimePrecision.HOUR:
+      return '小时级依据';
+    case TimePrecision.SAFETY_RESTRICTION:
+      return '安全限制';
+    case TimePrecision.CURRENT_STATE:
+    default:
+      return '当前状态';
+  }
+}
+
+function buildTimelineItems(decision: WeatherDecision): string[] {
+  return [
+    precisionLabel(decision.timePrecision),
+    decision.evidence,
+    decision.updatedAt
+  ];
+}
+
+function safetyNote(decision: WeatherDecision, visual: HomeWeatherVisual): string {
+  if (decision.decisionType === DecisionType.DATA_LIMITED) {
+    return '天气信息不足，先按保守建议选择室内活动。';
+  }
+  if (decision.restrictOutdoor || visual.isSafetyFocused) {
+    return '当前状态会弱化户外活动，优先选择室内或近距离去处。';
+  }
+  return '选择活动后会把选择交给下一阶段的附近地点能力。';
+}
+
+function alertText(decision: WeatherDecision): string {
+  if (decision.activeAlert === null) {
+    return '';
+  }
+  const level: string = decision.activeAlert.levelDescription.length > 0 ?
+    `${decision.activeAlert.levelDescription} ` : '';
+  return `${level}${decision.activeAlert.title}`;
+}

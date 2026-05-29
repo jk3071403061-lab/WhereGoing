@@ -1,0 +1,15 @@
+{
+  "name": "weather-proxy",
+  "version": "1.0.0",
+  "description": "Server-side QWeather proxy for WhereGoing",
+  "scripts": {
+    "test": "tsc --module commonjs --target ES2020 --moduleResolution node --esModuleInterop --skipLibCheck --outDir build-test weatherProxy.ts weatherProxy.test.ts && node --test build-test/weatherProxy.test.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^18.11.11",
+    "typescript": "^5.4.2"
+  }
+}

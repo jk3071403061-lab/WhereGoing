@@ -1,0 +1,19 @@
+{
+  "appSelected": {
+    "appId": "6917606555539634006",
+    "appName": "wheregoing",
+    "deviceTypes": [
+      {
+        "deviceType": 4
+      }
+    ],
+    "enableSites": "CN",
+    "installationFree": 1,
+    "packageType": 7,
+    "projectId": "101653523864200702",
+    "projectName": "等会去哪",
+    "siteId": "CN"
+  },
+  "teamId": "350086000134244315",
+  "uid": "350086000134244315"
+}

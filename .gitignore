@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+oh_modules/
+.ohpm/
+
+# Build outputs and caches
+build/
+**/build/
+.hvigor/
+**/.hvigor/
+**/.test/
+dist/
+coverage/
+test-artifacts/
+
+# IDE and local machine state
+.idea/
+.vscode/
+local.properties
+**/local.properties
+
+# Logs
+*.log
+
+# AppGallery Connect and signing material
+Application/AppScope/resources/rawfile/agconnect-services.json
+**/agconnect-services.json
+Application/build-profile.local.json5
+*.p12
+*.p7b
+*.cer
+*.jks
+*.keystore
+*.pem
+
+# Environment files
+.env
+.env.*

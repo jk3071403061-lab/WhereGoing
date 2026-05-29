@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>等会儿去哪 - 附近推荐</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-surface": "#191c1e",
+                        "inverse-surface": "#2d3133",
+                        "tertiary": "#575e72",
+                        "outline": "#767681",
+                        "surface-container-low": "#f2f4f6",
+                        "surface": "#f7f9fb",
+                        "primary": "#4b5a9c",
+                        "on-tertiary": "#ffffff",
+                        "surface-container": "#eceef0",
+                        "secondary": "#735c00",
+                        "on-secondary-fixed-variant": "#574500",
+                        "inverse-primary": "#b8c4ff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#eac33e",
+                        "on-primary-container": "#354484",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-primary-fixed-variant": "#334282",
+                        "surface-dim": "#d8dadc",
+                        "on-background": "#191c1e",
+                        "surface-variant": "#e0e3e5",
+                        "tertiary-fixed-dim": "#bfc6dd",
+                        "background": "#f7f9fb",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#eff1f3",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#dde1ff",
+                        "on-tertiary-fixed": "#141b2c",
+                        "on-surface-variant": "#454650",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#a5b4fc",
+                        "surface-tint": "#4b5a9c",
+                        "on-primary-fixed": "#001354",
+                        "surface-container-high": "#e6e8ea",
+                        "on-tertiary-fixed-variant": "#3f4759",
+                        "surface-bright": "#f7f9fb",
+                        "surface-container-highest": "#e0e3e5",
+                        "tertiary-container": "#b0b7ce",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#ffe086",
+                        "on-secondary-container": "#725b00",
+                        "outline-variant": "#c6c5d2",
+                        "on-tertiary-container": "#41485b",
+                        "on-secondary-fixed": "#231b00",
+                        "secondary-container": "#fcd34d",
+                        "tertiary-fixed": "#dbe2fa",
+                        "error-container": "#ffdad6"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "section-margin": "32px",
+                        "stack-gap": "16px",
+                        "container-padding": "24px",
+                        "unit": "4px",
+                        "card-gutter": "12px"
+                    },
+                    fontFamily: {
+                        "title-md": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "label-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "body-sm": ["Hanken Grotesk"]
+                    },
+                    fontSize: {
+                        "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+                        "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "600" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "display-lg": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background: linear-gradient(180deg, #eff1f3 0%, #dbe2fa 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 12px 40px rgba(165, 180, 252, 0.1);
+        }
+        .rain-drop {
+            position: absolute;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.8));
+            width: 1px;
+            height: 20px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface font-body-lg overflow-x-hidden relative">
+<!-- Atmospheric Rain Effect -->
+<div class="fixed inset-0 pointer-events-none z-0 opacity-30" id="rain-container"></div>
+<!-- TopAppBar (Transactional - Hidden BottomNavBar) -->
+<header class="fixed top-0 w-full z-50 bg-surface/70 dark:bg-on-surface/70 backdrop-blur-xl border-b border-white/20 shadow-[0_12px_40px_rgba(165,180,252,0.1)] flex justify-between items-center px-container-padding py-unit h-16">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high/50 transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<h1 class="font-title-md text-title-md text-on-surface">雨天阅读窗口</h1>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0;">rainy</span>
+<span class="font-label-md text-label-md">24°C</span>
+</div>
+</header>
+<main class="pt-[88px] pb-[120px] px-container-padding max-w-md mx-auto relative z-10 flex flex-col gap-stack-gap">
+<!-- Hero Card -->
+<section class="glass-card rounded-xl p-container-padding flex flex-col gap-4 relative overflow-hidden">
+<div class="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
+<span class="material-symbols-outlined text-[120px] text-secondary" style="font-variation-settings: 'FILL' 1;">book</span>
+</div>
+<div class="relative z-10">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-2">躲进书店</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">选一家离你不远的书店，等雨慢下来</p>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-surface-container-low rounded-full font-label-md text-label-md text-on-surface-variant border border-white/30">室内</span>
+<span class="px-3 py-1 bg-surface-container-low rounded-full font-label-md text-label-md text-on-surface-variant border border-white/30">安静</span>
+<span class="px-3 py-1 bg-surface-container-low rounded-full font-label-md text-label-md text-on-surface-variant border border-white/30">适合独处</span>
+</div>
+</div>
+</section>
+<!-- Filter Pills -->
+<section class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-container-padding px-container-padding">
+<button class="whitespace-nowrap px-4 py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md shadow-sm transition-transform active:scale-95">步行 15 分钟内</button>
+<button class="whitespace-nowrap px-4 py-2 glass-card text-on-surface rounded-full font-label-md text-label-md transition-transform active:scale-95">距离最近</button>
+<button class="whitespace-nowrap px-4 py-2 glass-card text-on-surface rounded-full font-label-md text-label-md transition-transform active:scale-95">换成咖啡馆</button>
+</section>
+<!-- Location List -->
+<section class="flex flex-col gap-card-gutter">
+<!-- Item 1 -->
+<div class="glass-card rounded-DEFAULT p-4 flex justify-between items-center transition-transform active:scale-[0.98]">
+<div class="flex flex-col gap-1">
+<h3 class="font-title-md text-title-md text-on-surface">西西弗书店 · 万象天地店</h3>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">directions_walk</span>
+<span>820m · 步行约 11 分钟</span>
+</div>
+<p class="font-label-md text-label-md text-outline">深南大道附近</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<!-- Item 2 -->
+<div class="glass-card rounded-DEFAULT p-4 flex justify-between items-center transition-transform active:scale-[0.98]">
+<div class="flex flex-col gap-1">
+<h3 class="font-title-md text-title-md text-on-surface">覔书店 · 海岸城店</h3>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">directions_walk</span>
+<span>1.2km · 步行约 16 分钟</span>
+</div>
+<p class="font-label-md text-label-md text-outline">文心五路附近</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<!-- Item 3 -->
+<div class="glass-card rounded-DEFAULT p-4 flex justify-between items-center transition-transform active:scale-[0.98]">
+<div class="flex flex-col gap-1">
+<h3 class="font-title-md text-title-md text-on-surface">本来书店</h3>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">directions_walk</span>
+<span>1.5km · 步行约 20 分钟</span>
+</div>
+<p class="font-label-md text-label-md text-outline">皇岗路附近</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</section>
+<div class="text-center mt-4">
+<p class="font-label-md text-label-md text-outline">预计 16:10 后雨势转弱</p>
+</div>
+</main>
+<!-- Bottom Actions (Fixed) -->
+<div class="fixed bottom-0 w-full z-40 bg-gradient-to-t from-surface via-surface/90 to-transparent pt-12 pb-8 px-container-padding flex flex-col gap-3 items-center">
+<button class="w-full max-w-md py-4 bg-primary text-on-primary rounded-full font-title-md text-title-md shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">map</span>
+            在地图中查看
+        </button>
+<button class="w-full max-w-md py-3 glass-card text-on-surface-variant rounded-full font-body-lg text-body-lg transition-transform active:scale-95">
+            换一个雨天灵感
+        </button>
+</div>
+<script>
+        // Simple rain effect
+        const container = document.getElementById('rain-container');
+        for (let i = 0; i < 20; i++) {
+            const drop = document.createElement('div');
+            drop.classList.add('rain-drop');
+            drop.style.left = `${Math.random() * 100}vw`;
+            drop.style.animationDuration = `${0.5 + Math.random() * 0.5}s`;
+            drop.style.animationDelay = `${Math.random()}s`;
+            container.appendChild(drop);
+        }
+    </script>
+</body></html>
