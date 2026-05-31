@@ -60,7 +60,7 @@ export default function homeWeatherViewModelTest() {
       expect(vm.selectionContract(d)!.category).assertEqual(ActivityCategory.BOOKSTORE);
     });
 
-    it('should_record_next_stage_hint_when_primary_cta_is_clicked', 0, () => {
+    it('should_record_compact_selection_hint_when_primary_cta_is_clicked', 0, () => {
       const vm: HomeWeatherViewModel = new HomeWeatherViewModel();
       const d: WeatherDecision = decision(DecisionType.CLOUDY_OVERCAST, [
         ActivityCategory.PARK,
@@ -70,7 +70,9 @@ export default function homeWeatherViewModelTest() {
       vm.syncDecision(d);
       vm.selectActivity(ActivityCategory.MUSEUM);
       vm.handlePrimaryCta(d);
-      expect(vm.lastActionHint).assertEqual('附近地点将在下一阶段接入');
+      expect(vm.lastActionHint).assertEqual('已选好活动');
+      expect(vm.lastActionHint.indexOf('步行')).assertEqual(-1);
+      expect(vm.lastActionHint.indexOf('路线')).assertEqual(-1);
       expect(vm.lastSelectionCategory).assertEqual(ActivityCategory.MUSEUM);
     });
 

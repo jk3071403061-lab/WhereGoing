@@ -15,21 +15,17 @@ export struct ActivityMenu {
 
   build() {
     Column({ space: 12 }) {
-      Row() {
+      Column({ space: 3 }) {
         Text('今天适合这样过')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.visual.textColor);
-        Blank();
-        Text(`${this.items.length} 个选择`)
-          .fontSize(12)
-          .fontColor(this.visual.primaryColor)
-          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-          .borderRadius(12)
-          .backgroundColor(this.visual.cardColor)
-          .border({ width: 1, color: this.visual.outlineColor });
+        Text(`${this.items.length} 个推荐`)
+          .fontSize(13)
+          .fontColor(this.visual.mutedTextColor);
       }
-      .width('100%');
+      .width('100%')
+      .alignItems(HorizontalAlign.Start);
 
       ForEach(this.items, (item: HomeActivityItem) => {
         this.activityRow(item);

@@ -13,6 +13,7 @@ import {
   StageFourSelectionContract,
   HomeActivityVisualEmphasis,
   HomeTimelineMode,
+  HomeTimelineSegmentTone,
   HomeWeatherTone,
   buildHomeWeatherUiState,
   buildStageFourSelection,
@@ -162,6 +163,13 @@ export default function homeWeatherStateTest() {
         expect(ui.primaryCtaText).assertEqual('查看附近书店');
         expect(ui.primaryCtaText.indexOf('看看附近去哪')).assertEqual(-1);
       });
+
+      it('should_not_use_route_or_future_stage_copy_in_home_cta_context', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.SUNLIGHT), null);
+        expect(ui.safetyNote.indexOf('下一阶段')).assertEqual(-1);
+        expect(ui.safetyNote.indexOf('步行')).assertEqual(-1);
+        expect(ui.safetyNote.indexOf('路线')).assertEqual(-1);
+      });
     });
 
     describe('Home UI state', () => {
@@ -218,7 +226,7 @@ export default function homeWeatherStateTest() {
         expect(ui.selectionContract!.category).assertEqual(ActivityCategory.BOOKSTORE);
         expect(ui.selectionContract!.weatherDecisionType).assertEqual(DecisionType.RAIN);
         expect(ui.selectionContract!.weatherHeadline).assertEqual(d.headline);
-        expect(ui.selectionContract!.nextStageHint).assertEqual('附近地点将在下一阶段接入');
+        expect(ui.selectionContract!.nextStageHint).assertEqual('已选好活动');
       });
 
       it('should_keep_selected_activity_highlight_separate_from_default_recommendation', 0, () => {
@@ -265,6 +273,39 @@ export default function homeWeatherStateTest() {
         expect(currentUi.timeline.mode).assertEqual(HomeTimelineMode.CURRENT_STATE);
         expect(safetyUi.timeline.mode).assertEqual(HomeTimelineMode.SAFETY_RESTRICTION);
         expect(currentUi.timeline.items[1].label.indexOf('未来')).assertEqual(-1);
+      });
+
+      it('should_build_hour_window_as_trend_with_recommended_departure_without_fake_temperature', 0, () => {
+        const ui: HomeWeatherUiState =
+          buildHomeWeatherUiState(decisionWithPrecision(DecisionType.CLOUDY_OVERCAST, TimePrecision.HOUR), null);
+        expect(ui.timeline.mode).assertEqual(HomeTimelineMode.HOUR_WINDOW);
+        expect(ui.timeline.items[0].label).assertEqual('现在');
+        expect(ui.timeline.items[1].label).assertEqual('1 小时内');
+        expect(ui.timeline.items[2].label).assertEqual('2 小时内');
+        expect(ui.timeline.items[1].isRecommendedDeparture).assertEqual(true);
+        expect(ui.timeline.items[1].segmentTone).assertEqual(HomeTimelineSegmentTone.OPEN);
+        expect(ui.timeline.items[1].temperatureText).assertEqual('');
+        expect(JSON.stringify(ui.timeline).indexOf('宜出行')).assertEqual(-1);
+      });
+
+      it('should_keep_current_state_timeline_from_showing_future_trend', 0, () => {
+        const ui: HomeWeatherUiState =
+          buildHomeWeatherUiState(decisionWithPrecision(DecisionType.CLOUDY_OVERCAST, TimePrecision.CURRENT_STATE), null);
+        const timelineText: string = JSON.stringify(ui.timeline);
+        expect(ui.timeline.mode).assertEqual(HomeTimelineMode.CURRENT_STATE);
+        expect(ui.timeline.items[0].isRecommendedDeparture).assertEqual(false);
+        expect(timelineText.indexOf('1 小时')).assertEqual(-1);
+        expect(timelineText.indexOf('2 小时')).assertEqual(-1);
+        expect(timelineText.indexOf('未来')).assertEqual(-1);
+      });
+
+      it('should_render_safety_restriction_as_restricted_timeline_without_departure_copy', 0, () => {
+        const ui: HomeWeatherUiState =
+          buildHomeWeatherUiState(decisionWithPrecision(DecisionType.ALERT, TimePrecision.SAFETY_RESTRICTION), null);
+        expect(ui.timeline.mode).assertEqual(HomeTimelineMode.SAFETY_RESTRICTION);
+        expect(ui.timeline.items[0].segmentTone).assertEqual(HomeTimelineSegmentTone.RESTRICTED);
+        expect(ui.timeline.items[0].isRecommendedDeparture).assertEqual(false);
+        expect(JSON.stringify(ui.timeline).indexOf('宜出行')).assertEqual(-1);
       });
 
       it('should_return_null_contract_when_selected_activity_is_not_in_current_decision', 0, () => {

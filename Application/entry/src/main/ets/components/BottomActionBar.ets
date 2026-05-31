@@ -7,7 +7,7 @@ export struct BottomActionBar {
   @Require @Param onPrimaryClick: () => void;
 
   build() {
-    Column({ space: 10 }) {
+    Column({ space: 8 }) {
       Button(this.uiState.primaryCtaText)
         .width('100%')
         .height(54)
@@ -23,11 +23,6 @@ export struct BottomActionBar {
 
       if (this.lastActionHint.length > 0) {
         Text(this.lastActionHint)
-          .fontSize(12)
-          .fontColor(this.uiState.visual.mutedTextColor)
-          .textAlign(TextAlign.Center);
-      } else {
-        Text('选择会保留给下一阶段的附近地点流程')
           .fontSize(12)
           .fontColor(this.uiState.visual.mutedTextColor)
           .textAlign(TextAlign.Center);

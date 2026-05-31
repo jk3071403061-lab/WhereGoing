@@ -6,9 +6,18 @@ export struct DepartureWindowCard {
   @Require @Param uiState: HomeWeatherUiState;
 
   build() {
-    Column({ space: 16 }) {
-      Row({ space: 10 }) {
-        Column({ space: 8 }) {
+    Stack({ alignContent: Alignment.TopEnd }) {
+      Image(this.decorationResource())
+        .width(136)
+        .height(136)
+        .objectFit(ImageFit.Contain)
+        .opacity(this.decorationOpacity())
+        .focusable(false)
+        .enabled(false)
+        .margin({ top: 6, right: -18 });
+
+      Column({ space: 14 }) {
+        Column({ space: 10 }) {
           Row({ space: 8 }) {
             Text(this.uiState.precisionLabel)
               .fontSize(12)
@@ -32,44 +41,32 @@ export struct DepartureWindowCard {
           }
           .width('100%');
 
-          Text(this.uiState.visual.statusLabel)
-            .fontSize(13)
-            .fontColor(this.uiState.visual.mutedTextColor);
+          Text(this.uiState.windowTitle)
+            .fontSize(27)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.uiState.visual.textColor)
+            .lineHeight(34)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .padding({ right: 78 });
+
+          Text(this.uiState.windowEvidence)
+            .fontSize(14)
+            .fontColor(this.uiState.visual.mutedTextColor)
+            .lineHeight(20)
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .padding({ right: 56 });
         }
-        .layoutWeight(1)
+        .width('100%')
         .alignItems(HorizontalAlign.Start);
 
-        Image(this.decorationResource())
-          .width(122)
-          .height(122)
-          .objectFit(ImageFit.Contain)
-          .opacity(this.uiState.visual.decorationOpacity)
-          .focusable(false)
-          .enabled(false)
-          .margin({ top: -8, right: -6 });
+        WeatherTimeline({
+          timeline: this.uiState.timeline,
+          visual: this.uiState.visual
+        })
       }
       .width('100%')
-      .alignItems(VerticalAlign.Top);
-
-      Text(this.uiState.windowTitle)
-        .fontSize(28)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(this.uiState.visual.textColor)
-        .lineHeight(36)
-        .maxLines(3)
-        .textOverflow({ overflow: TextOverflow.Ellipsis });
-
-      Text(this.uiState.windowEvidence)
-        .fontSize(15)
-        .fontColor(this.uiState.visual.mutedTextColor)
-        .lineHeight(22)
-        .maxLines(3)
-        .textOverflow({ overflow: TextOverflow.Ellipsis });
-
-      WeatherTimeline({
-        timeline: this.uiState.timeline,
-        visual: this.uiState.visual
-      })
     }
     .width('100%')
     .padding({ left: 22, right: 22, top: 18, bottom: 22 })
@@ -100,5 +97,10 @@ export struct DepartureWindowCard {
       default:
         return $r('app.media.weather_rainy_soft_cloud');
     }
+  }
+
+  private decorationOpacity(): number {
+    const opacity: number = this.uiState.visual.decorationOpacity + 0.1;
+    return opacity > 0.52 ? 0.52 : opacity;
   }
 }

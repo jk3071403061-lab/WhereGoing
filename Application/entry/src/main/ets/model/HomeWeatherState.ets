@@ -26,6 +26,20 @@ export enum HomeTimelineMode {
   SAFETY_RESTRICTION = 'safetyRestriction'
 }
 
+export enum HomeTimelineSegmentTone {
+  NEUTRAL = 'neutral',
+  OPEN = 'open',
+  CAUTION = 'caution',
+  RESTRICTED = 'restricted'
+}
+
+export enum HomeTimelineTrendLevel {
+  FLAT = 'flat',
+  SOFT = 'soft',
+  LIMITED = 'limited',
+  RESTRICTED = 'restricted'
+}
+
 export enum HomeActivityVisualEmphasis {
   NORMAL = 'normal',
   MUTED = 'muted'
@@ -67,7 +81,12 @@ export interface HomeActivityItem {
 export interface HomeTimelineItem {
   label: string;
   detail: string;
+  conditionText: string;
+  temperatureText: string;
   highlighted: boolean;
+  isRecommendedDeparture: boolean;
+  trendLevel: HomeTimelineTrendLevel;
+  segmentTone: HomeTimelineSegmentTone;
 }
 
 export interface HomeTimelineState {
@@ -107,7 +126,7 @@ export interface HomeWeatherUiState {
   footerText: string;
 }
 
-const NEXT_STAGE_HINT = '附近地点将在下一阶段接入';
+const NEXT_STAGE_HINT = '已选好活动';
 const EMPTY_CTA_TEXT = '先选一个想做的事';
 
 const RAIN_VISUAL: HomeWeatherVisual = {
@@ -565,33 +584,47 @@ function buildTimeline(decision: WeatherDecision): HomeTimelineState {
       return {
         mode: HomeTimelineMode.MINUTE_WINDOW,
         title: '分钟级出发窗口',
-        helperText: '仅在决策提供分钟级依据时突出精确窗口。',
+        helperText: '精确窗口',
         items: [
-          { label: '现在', detail: '先看当前天气', highlighted: false },
-          { label: '分钟窗口', detail: decision.evidence, highlighted: true },
-          { label: decision.restrictOutdoor ? '优先室内' : '可短时出发', detail: decision.headline, highlighted: false }
+          timelineItem('现在', '当前', '先看当前天气', false, false, HomeTimelineSegmentTone.NEUTRAL,
+            HomeTimelineTrendLevel.FLAT),
+          timelineItem('分钟窗口', minuteConditionTextFor(decision), decision.evidence, true, true,
+            timelineToneFor(decision), HomeTimelineTrendLevel.SOFT),
+          timelineItem(decision.restrictOutdoor ? '优先室内' : '短时选择',
+            decision.restrictOutdoor ? '保守' : '可出发', decision.headline, false, false,
+            decision.restrictOutdoor ? HomeTimelineSegmentTone.CAUTION : timelineToneFor(decision),
+            decision.restrictOutdoor ? HomeTimelineTrendLevel.LIMITED : HomeTimelineTrendLevel.SOFT)
         ]
       };
     case TimePrecision.HOUR:
       return {
         mode: HomeTimelineMode.HOUR_WINDOW,
         title: '未来 1-2 小时',
-        helperText: '使用小时级趋势表达，不细化到分钟。',
+        helperText: '',
         items: [
-          { label: '现在', detail: '确认当前状态', highlighted: false },
-          { label: '1 小时内', detail: decision.evidence, highlighted: true },
-          { label: '2 小时内', detail: decision.restrictOutdoor ? '维持保守选择' : '短时稳定参考', highlighted: false }
+          timelineItem('现在', '当前', currentConditionTextFor(decision), false, false,
+            HomeTimelineSegmentTone.NEUTRAL, HomeTimelineTrendLevel.FLAT),
+          timelineItem('1 小时内', hourConditionTextFor(decision), decision.evidence, true,
+            !isSafetyDecision(decision), timelineToneFor(decision),
+            decision.restrictOutdoor ? HomeTimelineTrendLevel.LIMITED : HomeTimelineTrendLevel.SOFT),
+          timelineItem('2 小时内', decision.restrictOutdoor ? '保守' : '稳定',
+            decision.restrictOutdoor ? '维持保守选择' : '短时稳定参考', false, false,
+            decision.restrictOutdoor ? HomeTimelineSegmentTone.CAUTION : timelineToneFor(decision),
+            decision.restrictOutdoor ? HomeTimelineTrendLevel.LIMITED : HomeTimelineTrendLevel.SOFT)
         ]
       };
     case TimePrecision.SAFETY_RESTRICTION:
       return {
         mode: HomeTimelineMode.SAFETY_RESTRICTION,
-        title: '安全限制提示',
-        helperText: '风险状态下不展示“宜出行”样式。',
+        title: '安全限制',
+        helperText: '',
         items: [
-          { label: '当前限制', detail: decision.headline, highlighted: true },
-          { label: '安全优先', detail: decision.evidence, highlighted: false },
-          { label: '活动选择', detail: '户外活动会弱化显示', highlighted: false }
+          timelineItem('限制', '当前', decision.headline, true, false,
+            HomeTimelineSegmentTone.RESTRICTED, HomeTimelineTrendLevel.RESTRICTED),
+          timelineItem('依据', '安全优先', decision.evidence, false, false,
+            HomeTimelineSegmentTone.RESTRICTED, HomeTimelineTrendLevel.RESTRICTED),
+          timelineItem('活动', '室内优先', '户外活动会弱化显示', false, false,
+            HomeTimelineSegmentTone.RESTRICTED, HomeTimelineTrendLevel.RESTRICTED)
         ]
       };
     case TimePrecision.CURRENT_STATE:
@@ -599,14 +632,104 @@ function buildTimeline(decision: WeatherDecision): HomeTimelineState {
       return {
         mode: HomeTimelineMode.CURRENT_STATE,
         title: '当前状态',
-        helperText: '只展示当前适合或限制，不伪造未来时间。',
+        helperText: '',
         items: [
-          { label: '当前', detail: decision.headline, highlighted: true },
-          { label: '状态依据', detail: decision.evidence, highlighted: false },
-          { label: '更新时间', detail: decision.updatedAt, highlighted: false }
+          timelineItem('当前', currentConditionTextFor(decision), decision.headline, true, false,
+            timelineToneFor(decision), decision.restrictOutdoor ? HomeTimelineTrendLevel.LIMITED : HomeTimelineTrendLevel.FLAT),
+          timelineItem('依据', '状态', decision.evidence, false, false,
+            HomeTimelineSegmentTone.NEUTRAL, HomeTimelineTrendLevel.FLAT),
+          timelineItem('更新', '时间', decision.updatedAt, false, false,
+            HomeTimelineSegmentTone.NEUTRAL, HomeTimelineTrendLevel.FLAT)
         ]
       };
   }
+}
+
+function timelineItem(
+  label: string,
+  conditionText: string,
+  detail: string,
+  highlighted: boolean,
+  isRecommendedDeparture: boolean,
+  segmentTone: HomeTimelineSegmentTone,
+  trendLevel: HomeTimelineTrendLevel
+): HomeTimelineItem {
+  return {
+    label,
+    detail,
+    conditionText,
+    temperatureText: '',
+    highlighted,
+    isRecommendedDeparture,
+    trendLevel,
+    segmentTone
+  };
+}
+
+function timelineToneFor(decision: WeatherDecision): HomeTimelineSegmentTone {
+  if (isSafetyDecision(decision)) {
+    return HomeTimelineSegmentTone.RESTRICTED;
+  }
+  if (decision.restrictOutdoor || decision.decisionType === DecisionType.RAIN) {
+    return HomeTimelineSegmentTone.CAUTION;
+  }
+  return HomeTimelineSegmentTone.OPEN;
+}
+
+function isSafetyDecision(decision: WeatherDecision): boolean {
+  return decision.decisionType === DecisionType.ALERT ||
+    decision.decisionType === DecisionType.FOG ||
+    decision.decisionType === DecisionType.HAZE ||
+    decision.decisionType === DecisionType.DUST ||
+    decision.decisionType === DecisionType.SNOW_OR_ICE ||
+    decision.decisionType === DecisionType.HOT_COLD_WINDY ||
+    decision.decisionType === DecisionType.DATA_LIMITED;
+}
+
+function currentConditionTextFor(decision: WeatherDecision): string {
+  switch (decision.decisionType) {
+    case DecisionType.SUNLIGHT:
+      return '日照';
+    case DecisionType.CLOUDY_OVERCAST:
+      return '稳定';
+    case DecisionType.RAIN:
+      return '雨势';
+    case DecisionType.FOG:
+      return '能见度';
+    case DecisionType.HAZE:
+      return '空气';
+    case DecisionType.ALERT:
+      return '预警';
+    case DecisionType.DUST:
+      return '沙尘';
+    case DecisionType.SNOW_OR_ICE:
+      return '湿滑';
+    case DecisionType.HOT_COLD_WINDY:
+      return '体感';
+    case DecisionType.DATA_LIMITED:
+    default:
+      return '保守';
+  }
+}
+
+function hourConditionTextFor(decision: WeatherDecision): string {
+  switch (decision.decisionType) {
+    case DecisionType.SUNLIGHT:
+      return '柔和窗口';
+    case DecisionType.CLOUDY_OVERCAST:
+      return '短时稳定';
+    case DecisionType.RAIN:
+      return '雨势窗口';
+    default:
+      return currentConditionTextFor(decision);
+  }
+}
+
+function minuteConditionTextFor(decision: WeatherDecision): string {
+  if (decision.decisionType === DecisionType.RAIN) {
+    return '雨势窗口';
+  }
+  return hourConditionTextFor(decision);
 }
 
 function safetyNote(decision: WeatherDecision, visual: HomeWeatherVisual): string {
@@ -616,7 +739,7 @@ function safetyNote(decision: WeatherDecision, visual: HomeWeatherVisual): strin
   if (decision.restrictOutdoor || visual.isSafetyFocused) {
     return '当前状态会弱化户外活动，优先选择室内或近距离去处。';
   }
-  return '选择活动后会把选择交给下一阶段的附近地点能力。';
+  return '先选一个想做的事。';
 }
 
 function alertText(decision: WeatherDecision): string {

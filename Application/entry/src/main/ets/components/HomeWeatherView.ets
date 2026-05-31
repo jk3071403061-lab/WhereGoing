@@ -18,10 +18,9 @@ export struct HomeWeatherView {
     Stack() {
       this.backgroundLayer();
       Scroll() {
-        Column({ space: 18 }) {
+        Column({ space: 16 }) {
           this.headerArea();
           DepartureWindowCard({ uiState: this.uiState() });
-          this.evidenceArea();
           ActivityMenu({
             items: this.uiState().activityItems,
             visual: this.uiState().visual,
@@ -132,22 +131,6 @@ export struct HomeWeatherView {
       .alignItems(VerticalAlign.Center);
     }
     .width('100%')
-  }
-
-  @Builder
-  private evidenceArea() {
-    Column({ space: 8 }) {
-      Text(this.uiState().visual.isSafetyFocused ? '安全依据' : '出发依据')
-        .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(this.uiState().visual.textColor);
-      Text(this.uiState().safetyNote)
-        .fontSize(14)
-        .fontColor(this.uiState().visual.mutedTextColor)
-        .lineHeight(21);
-    }
-    .width('100%')
-    .padding({ left: 4, right: 4 })
   }
 
   @Builder
