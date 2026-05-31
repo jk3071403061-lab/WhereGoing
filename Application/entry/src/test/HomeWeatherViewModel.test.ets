@@ -92,5 +92,20 @@ export default function homeWeatherViewModelTest() {
       expect(vm.selectedCategory === null).assertEqual(true);
       expect(vm.primaryCtaText(sunny)).assertEqual('先选一个想做的事');
     });
+
+    it('should_clear_selection_when_activity_is_not_in_visible_three_items', 0, () => {
+      const vm: HomeWeatherViewModel = new HomeWeatherViewModel();
+      const d: WeatherDecision = decision(DecisionType.CLOUDY_OVERCAST, [
+        ActivityCategory.PARK,
+        ActivityCategory.BOOKSTORE,
+        ActivityCategory.MUSEUM,
+        ActivityCategory.CAFE
+      ]);
+      vm.syncDecision(d);
+      vm.selectActivity(ActivityCategory.CAFE);
+      vm.syncDecision(d);
+      expect(vm.selectedCategory === null).assertEqual(true);
+      expect(vm.primaryCtaEnabled(d)).assertEqual(false);
+    });
   });
 }

@@ -11,10 +11,13 @@ import {
   HomeWeatherUiState,
   HomeWeatherVisual,
   StageFourSelectionContract,
+  HomeActivityVisualEmphasis,
+  HomeTimelineMode,
   HomeWeatherTone,
   buildHomeWeatherUiState,
   buildStageFourSelection,
   getActivityCtaText,
+  getActivityItemRenderKey,
   getDecisionVisual
 } from '../main/ets/model/HomeWeatherState';
 
@@ -88,6 +91,58 @@ export default function homeWeatherStateTest() {
           expect(visual.tone === HomeWeatherTone.SUNLIGHT).assertEqual(false);
         }
       });
+
+      it('should_map_every_decision_type_to_clear_theme_and_local_decoration_resource', 0, () => {
+        const expectedNames: string[] = [
+          'weather_rainy_soft_cloud',
+          'weather_sunny_soft_sun',
+          'weather_cloudy_soft_clouds',
+          'weather_fog_soft_mist',
+          'weather_haze_soft_air',
+          'weather_alert_soft_warning',
+          'weather_dust_soft_sand',
+          'weather_snow_ice_soft',
+          'weather_windy_temp_soft',
+          'weather_cloudy_soft_clouds'
+        ];
+        const types: DecisionType[] = [
+          DecisionType.RAIN,
+          DecisionType.SUNLIGHT,
+          DecisionType.CLOUDY_OVERCAST,
+          DecisionType.FOG,
+          DecisionType.HAZE,
+          DecisionType.ALERT,
+          DecisionType.DUST,
+          DecisionType.SNOW_OR_ICE,
+          DecisionType.HOT_COLD_WINDY,
+          DecisionType.DATA_LIMITED
+        ];
+
+        for (let i = 0; i < types.length; i++) {
+          const visual: HomeWeatherVisual = getDecisionVisual(types[i]);
+          expect(visual.decorationResourceName).assertEqual(expectedNames[i]);
+          expect(visual.decorationOpacity >= 0.28).assertEqual(true);
+          expect(visual.decorationOpacity <= 0.46).assertEqual(true);
+          expect(visual.statusLabel.length > 0).assertEqual(true);
+        }
+
+        expect(getDecisionVisual(DecisionType.DUST).tone).assertEqual(HomeWeatherTone.DUST);
+        expect(getDecisionVisual(DecisionType.SNOW_OR_ICE).tone).assertEqual(HomeWeatherTone.SNOW_ICE);
+        expect(getDecisionVisual(DecisionType.HOT_COLD_WINDY).tone).assertEqual(HomeWeatherTone.HOT_COLD_WINDY);
+        expect(getDecisionVisual(DecisionType.DATA_LIMITED).isSafetyFocused).assertEqual(true);
+      });
+
+      it('should_provide_weather_specific_page_background_colors', 0, () => {
+        const sunny: HomeWeatherVisual = getDecisionVisual(DecisionType.SUNLIGHT);
+        const rain: HomeWeatherVisual = getDecisionVisual(DecisionType.RAIN);
+        const haze: HomeWeatherVisual = getDecisionVisual(DecisionType.HAZE);
+
+        expect(sunny.pageTopColor).assertEqual('#DDF5FF');
+        expect(sunny.pageBottomColor).assertEqual('#FFFDF7');
+        expect(sunny.pageGlowColor).assertEqual('#FFE58A');
+        expect(rain.pageTopColor === sunny.pageTopColor).assertEqual(false);
+        expect(haze.pageTopColor === sunny.pageTopColor).assertEqual(false);
+      });
     });
 
     describe('Activity CTA contract', () => {
@@ -122,11 +177,34 @@ export default function homeWeatherStateTest() {
         expect(ui.activityItems[2].category).assertEqual(ActivityCategory.MUSEUM);
       });
 
+      it('should_only_use_recommended_activities_without_fallback_items', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.CLOUDY_OVERCAST, [
+          ActivityCategory.PARK,
+          ActivityCategory.BOOKSTORE
+        ]), null);
+        expect(ui.activityItems.length).assertEqual(2);
+        expect(ui.activityItems[0].category).assertEqual(ActivityCategory.PARK);
+        expect(ui.activityItems[1].category).assertEqual(ActivityCategory.BOOKSTORE);
+      });
+
       it('should_disable_primary_cta_until_activity_is_selected', 0, () => {
         const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.SUNLIGHT), null);
         expect(ui.primaryCtaEnabled).assertEqual(false);
         expect(ui.primaryCtaText).assertEqual('先选一个想做的事');
         expect(ui.selectionContract === null).assertEqual(true);
+      });
+
+      it('should_mark_first_activity_as_default_recommendation_with_stable_icon', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.SUNLIGHT, [
+          ActivityCategory.PARK,
+          ActivityCategory.ATTRACTION,
+          ActivityCategory.CAFE
+        ]), null);
+        expect(ui.activityItems[0].recommended).assertEqual(true);
+        expect(ui.activityItems[1].recommended).assertEqual(false);
+        expect(ui.activityItems[2].recommended).assertEqual(false);
+        expect(ui.activityItems[0].iconGlyph.length > 0).assertEqual(true);
+        expect(ui.activityItems[0].iconGlyph === ui.activityItems[0].displayName.substring(0, 1)).assertEqual(false);
       });
 
       it('should_mark_selected_activity_and_build_stage_four_selection_contract', 0, () => {
@@ -135,6 +213,7 @@ export default function homeWeatherStateTest() {
         expect(ui.primaryCtaEnabled).assertEqual(true);
         expect(ui.primaryCtaText).assertEqual('查看附近书店');
         expect(ui.activityItems[0].selected).assertEqual(true);
+        expect(ui.activityItems[0].recommended).assertEqual(true);
         expect(ui.selectionContract === null).assertEqual(false);
         expect(ui.selectionContract!.category).assertEqual(ActivityCategory.BOOKSTORE);
         expect(ui.selectionContract!.weatherDecisionType).assertEqual(DecisionType.RAIN);
@@ -142,16 +221,50 @@ export default function homeWeatherStateTest() {
         expect(ui.selectionContract!.nextStageHint).assertEqual('附近地点将在下一阶段接入');
       });
 
+      it('should_keep_selected_activity_highlight_separate_from_default_recommendation', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.CLOUDY_OVERCAST, [
+          ActivityCategory.PARK,
+          ActivityCategory.BOOKSTORE,
+          ActivityCategory.MUSEUM
+        ]), ActivityCategory.BOOKSTORE);
+        expect(ui.activityItems[0].recommended).assertEqual(true);
+        expect(ui.activityItems[0].selected).assertEqual(false);
+        expect(ui.activityItems[1].recommended).assertEqual(false);
+        expect(ui.activityItems[1].selected).assertEqual(true);
+        expect(JSON.stringify(ui.activityItems[0]).indexOf('selectionBadgeText')).assertEqual(-1);
+        expect(JSON.stringify(ui.activityItems[1]).indexOf('\u5DF2\u9009') >= 0).assertEqual(true);
+      });
+
+      it('should_change_activity_render_key_when_item_becomes_selected', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.CLOUDY_OVERCAST, [
+          ActivityCategory.PARK,
+          ActivityCategory.BOOKSTORE,
+          ActivityCategory.MUSEUM
+        ]), null);
+        const normalKey: string = getActivityItemRenderKey(ui.activityItems[1], null);
+        const selectedKey: string = getActivityItemRenderKey(ui.activityItems[1], ActivityCategory.BOOKSTORE);
+        expect(normalKey === selectedKey).assertEqual(false);
+        expect(selectedKey.indexOf('selected') >= 0).assertEqual(true);
+      });
+
       it('should_describe_time_precision_without_inventing_weather_data', 0, () => {
         const minuteUi: HomeWeatherUiState =
           buildHomeWeatherUiState(decisionWithPrecision(DecisionType.RAIN, TimePrecision.MINUTE), null);
         const hourUi: HomeWeatherUiState =
           buildHomeWeatherUiState(decisionWithPrecision(DecisionType.RAIN, TimePrecision.HOUR), null);
+        const currentUi: HomeWeatherUiState =
+          buildHomeWeatherUiState(decisionWithPrecision(DecisionType.CLOUDY_OVERCAST, TimePrecision.CURRENT_STATE), null);
         const safetyUi: HomeWeatherUiState =
           buildHomeWeatherUiState(decisionWithPrecision(DecisionType.ALERT, TimePrecision.SAFETY_RESTRICTION), null);
         expect(minuteUi.precisionLabel).assertEqual('分钟级依据');
         expect(hourUi.precisionLabel).assertEqual('小时级依据');
+        expect(currentUi.precisionLabel).assertEqual('当前状态');
         expect(safetyUi.precisionLabel).assertEqual('安全限制');
+        expect(minuteUi.timeline.mode).assertEqual(HomeTimelineMode.MINUTE_WINDOW);
+        expect(hourUi.timeline.mode).assertEqual(HomeTimelineMode.HOUR_WINDOW);
+        expect(currentUi.timeline.mode).assertEqual(HomeTimelineMode.CURRENT_STATE);
+        expect(safetyUi.timeline.mode).assertEqual(HomeTimelineMode.SAFETY_RESTRICTION);
+        expect(currentUi.timeline.items[1].label.indexOf('未来')).assertEqual(-1);
       });
 
       it('should_return_null_contract_when_selected_activity_is_not_in_current_decision', 0, () => {
@@ -163,6 +276,18 @@ export default function homeWeatherStateTest() {
         const contract: StageFourSelectionContract | null =
           buildStageFourSelection(d, ActivityCategory.BOOKSTORE);
         expect(contract === null).assertEqual(true);
+      });
+
+      it('should_weaken_outdoor_activity_visuals_when_weather_restricts_outdoor', 0, () => {
+        const ui: HomeWeatherUiState = buildHomeWeatherUiState(decision(DecisionType.RAIN, [
+          ActivityCategory.PARK,
+          ActivityCategory.ATTRACTION,
+          ActivityCategory.BOOKSTORE
+        ]), null);
+        expect(ui.activityItems[0].outdoorRestricted).assertEqual(true);
+        expect(ui.activityItems[0].visualEmphasis).assertEqual(HomeActivityVisualEmphasis.MUTED);
+        expect(ui.activityItems[1].visualEmphasis).assertEqual(HomeActivityVisualEmphasis.MUTED);
+        expect(ui.activityItems[2].visualEmphasis).assertEqual(HomeActivityVisualEmphasis.NORMAL);
       });
     });
   });

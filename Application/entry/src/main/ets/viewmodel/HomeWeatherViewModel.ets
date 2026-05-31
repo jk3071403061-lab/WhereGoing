@@ -64,7 +64,8 @@ export class HomeWeatherViewModel {
   }
 
   private containsActivity(decision: WeatherDecision, category: ActivityCategory): boolean {
-    for (let i = 0; i < decision.recommendedActivities.length; i++) {
+    const limit: number = decision.recommendedActivities.length < 3 ? decision.recommendedActivities.length : 3;
+    for (let i = 0; i < limit; i++) {
       if (decision.recommendedActivities[i].category === category) {
         return true;
       }

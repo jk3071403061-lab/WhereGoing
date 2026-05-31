@@ -13,15 +13,35 @@ export enum HomeWeatherTone {
   FOG = 'fog',
   HAZE = 'haze',
   ALERT = 'alert',
-  SAFETY = 'safety',
+  DUST = 'dust',
+  SNOW_ICE = 'snowIce',
+  HOT_COLD_WINDY = 'hotColdWindy',
   LIMITED = 'limited'
+}
+
+export enum HomeTimelineMode {
+  MINUTE_WINDOW = 'minuteWindow',
+  HOUR_WINDOW = 'hourWindow',
+  CURRENT_STATE = 'currentState',
+  SAFETY_RESTRICTION = 'safetyRestriction'
+}
+
+export enum HomeActivityVisualEmphasis {
+  NORMAL = 'normal',
+  MUTED = 'muted'
 }
 
 export interface HomeWeatherVisual {
   tone: HomeWeatherTone;
   statusLabel: string;
   weatherIconText: string;
+  decorationResourceName: string;
+  decorationOpacity: number;
   backgroundColor: string;
+  pageTopColor: string;
+  pageMidColor: string;
+  pageBottomColor: string;
+  pageGlowColor: string;
   cardColor: string;
   primaryColor: string;
   accentColor: string;
@@ -36,8 +56,25 @@ export interface HomeActivityItem {
   displayName: string;
   ctaText: string;
   selected: boolean;
+  recommended: boolean;
+  selectionBadgeText?: string;
   outdoorRestricted: boolean;
+  visualEmphasis: HomeActivityVisualEmphasis;
+  iconGlyph: string;
   supportText: string;
+}
+
+export interface HomeTimelineItem {
+  label: string;
+  detail: string;
+  highlighted: boolean;
+}
+
+export interface HomeTimelineState {
+  mode: HomeTimelineMode;
+  title: string;
+  helperText: string;
+  items: HomeTimelineItem[];
 }
 
 export interface StageFourSelectionContract {
@@ -58,6 +95,7 @@ export interface HomeWeatherUiState {
   windowTitle: string;
   windowEvidence: string;
   precisionLabel: string;
+  timeline: HomeTimelineState;
   timelineItems: string[];
   activityItems: HomeActivityItem[];
   primaryCtaText: string;
@@ -76,7 +114,13 @@ const RAIN_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.RAIN,
   statusLabel: '雨势窗口',
   weatherIconText: '雨',
+  decorationResourceName: 'weather_rainy_soft_cloud',
+  decorationOpacity: 0.36,
   backgroundColor: '#EEF3FF',
+  pageTopColor: '#DCE8FF',
+  pageMidColor: '#EEF3FF',
+  pageBottomColor: '#FFFDF8',
+  pageGlowColor: '#D7E0FF',
   cardColor: '#FAFCFF',
   primaryColor: '#4B5A9C',
   accentColor: '#F0C84B',
@@ -90,7 +134,13 @@ const SUNLIGHT_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.SUNLIGHT,
   statusLabel: '日照窗口',
   weatherIconText: '晴',
+  decorationResourceName: 'weather_sunny_soft_sun',
+  decorationOpacity: 0.38,
   backgroundColor: '#FFF4DA',
+  pageTopColor: '#DDF5FF',
+  pageMidColor: '#CDEFFF',
+  pageBottomColor: '#FFFDF7',
+  pageGlowColor: '#FFE58A',
   cardColor: '#FFFDF7',
   primaryColor: '#D98200',
   accentColor: '#3A7CA5',
@@ -104,7 +154,13 @@ const CLOUDY_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.CLOUDY,
   statusLabel: '稳定出发',
   weatherIconText: '云',
+  decorationResourceName: 'weather_cloudy_soft_clouds',
+  decorationOpacity: 0.36,
   backgroundColor: '#F3F5F1',
+  pageTopColor: '#E8F0EB',
+  pageMidColor: '#F3F5F1',
+  pageBottomColor: '#FFFDF7',
+  pageGlowColor: '#E2E9E1',
   cardColor: '#FCFDF9',
   primaryColor: '#596B5D',
   accentColor: '#7D8FA3',
@@ -118,7 +174,13 @@ const FOG_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.FOG,
   statusLabel: '能见度限制',
   weatherIconText: '雾',
+  decorationResourceName: 'weather_fog_soft_mist',
+  decorationOpacity: 0.34,
   backgroundColor: '#F1F4F3',
+  pageTopColor: '#E4ECEB',
+  pageMidColor: '#F1F4F3',
+  pageBottomColor: '#FFFDF9',
+  pageGlowColor: '#DDE5E5',
   cardColor: '#FBFCFC',
   primaryColor: '#65706A',
   accentColor: '#9BA7AF',
@@ -132,7 +194,13 @@ const HAZE_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.HAZE,
   statusLabel: '空气限制',
   weatherIconText: '霾',
+  decorationResourceName: 'weather_haze_soft_air',
+  decorationOpacity: 0.34,
   backgroundColor: '#F6F0E5',
+  pageTopColor: '#EFE4D2',
+  pageMidColor: '#F7F1E8',
+  pageBottomColor: '#FFFDF8',
+  pageGlowColor: '#E7D5AD',
   cardColor: '#FFFDF7',
   primaryColor: '#8A6E3D',
   accentColor: '#718096',
@@ -146,7 +214,13 @@ const ALERT_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.ALERT,
   statusLabel: '天气预警',
   weatherIconText: '警',
+  decorationResourceName: 'weather_alert_soft_warning',
+  decorationOpacity: 0.40,
   backgroundColor: '#FFF0EE',
+  pageTopColor: '#FFE2DE',
+  pageMidColor: '#FFF0EE',
+  pageBottomColor: '#FFFDF9',
+  pageGlowColor: '#FFC8BF',
   cardColor: '#FFFBFA',
   primaryColor: '#B93A32',
   accentColor: '#715B52',
@@ -156,11 +230,17 @@ const ALERT_VISUAL: HomeWeatherVisual = {
   isSafetyFocused: true
 };
 
-const SAFETY_VISUAL: HomeWeatherVisual = {
-  tone: HomeWeatherTone.SAFETY,
-  statusLabel: '安全限制',
-  weatherIconText: '稳',
+const DUST_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.DUST,
+  statusLabel: '沙尘限制',
+  weatherIconText: '尘',
+  decorationResourceName: 'weather_dust_soft_sand',
+  decorationOpacity: 0.36,
   backgroundColor: '#F5F1EA',
+  pageTopColor: '#EFE2CD',
+  pageMidColor: '#F6F0E6',
+  pageBottomColor: '#FFFDF7',
+  pageGlowColor: '#E0C395',
   cardColor: '#FFFDF9',
   primaryColor: '#6F5D4B',
   accentColor: '#77858F',
@@ -170,11 +250,57 @@ const SAFETY_VISUAL: HomeWeatherVisual = {
   isSafetyFocused: true
 };
 
+const SNOW_ICE_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.SNOW_ICE,
+  statusLabel: '湿滑限制',
+  weatherIconText: '雪',
+  decorationResourceName: 'weather_snow_ice_soft',
+  decorationOpacity: 0.34,
+  backgroundColor: '#EEF5F7',
+  pageTopColor: '#DDEFF5',
+  pageMidColor: '#EEF7FA',
+  pageBottomColor: '#FFFDF9',
+  pageGlowColor: '#CFE8F1',
+  cardColor: '#FCFEFF',
+  primaryColor: '#547383',
+  accentColor: '#A3B7C3',
+  textColor: '#152128',
+  mutedTextColor: '#5D6E76',
+  outlineColor: '#CBDDE4',
+  isSafetyFocused: true
+};
+
+const HOT_COLD_WINDY_VISUAL: HomeWeatherVisual = {
+  tone: HomeWeatherTone.HOT_COLD_WINDY,
+  statusLabel: '体感限制',
+  weatherIconText: '风',
+  decorationResourceName: 'weather_windy_temp_soft',
+  decorationOpacity: 0.36,
+  backgroundColor: '#F5F3EC',
+  pageTopColor: '#E8F1EF',
+  pageMidColor: '#F5F0E4',
+  pageBottomColor: '#FFFDF7',
+  pageGlowColor: '#D6E5DF',
+  cardColor: '#FFFDF7',
+  primaryColor: '#7A6246',
+  accentColor: '#6D8790',
+  textColor: '#221B13',
+  mutedTextColor: '#6B6255',
+  outlineColor: '#DED4C3',
+  isSafetyFocused: true
+};
+
 const LIMITED_VISUAL: HomeWeatherVisual = {
   tone: HomeWeatherTone.LIMITED,
   statusLabel: '可信降级',
   weatherIconText: '降',
+  decorationResourceName: 'weather_cloudy_soft_clouds',
+  decorationOpacity: 0.28,
   backgroundColor: '#F2F3F5',
+  pageTopColor: '#E9EEF3',
+  pageMidColor: '#F2F3F5',
+  pageBottomColor: '#FFFFFF',
+  pageGlowColor: '#DCE3EA',
   cardColor: '#FFFFFF',
   primaryColor: '#626B73',
   accentColor: '#8C7A5C',
@@ -201,9 +327,11 @@ export function getDecisionVisual(decisionType: DecisionType): HomeWeatherVisual
     case DecisionType.DATA_LIMITED:
       return LIMITED_VISUAL;
     case DecisionType.DUST:
+      return DUST_VISUAL;
     case DecisionType.SNOW_OR_ICE:
+      return SNOW_ICE_VISUAL;
     case DecisionType.HOT_COLD_WINDY:
-      return SAFETY_VISUAL;
+      return HOT_COLD_WINDY_VISUAL;
     default:
       return LIMITED_VISUAL;
   }
@@ -230,6 +358,14 @@ export function getActivityCtaText(category: ActivityCategory): string {
     default:
       return EMPTY_CTA_TEXT;
   }
+}
+
+export function getActivityItemRenderKey(
+  item: HomeActivityItem,
+  selectedCategory: ActivityCategory | null
+): string {
+  const selected: boolean = item.selected || selectedCategory === item.category;
+  return `${item.category}:${selected ? 'selected' : 'normal'}:${item.recommended ? 'recommended' : 'regular'}:${item.visualEmphasis}`;
 }
 
 export function buildStageFourSelection(
@@ -262,6 +398,7 @@ export function buildHomeWeatherUiState(
   const activityItems: HomeActivityItem[] = buildActivityItems(decision, safeSelected);
   const contract: StageFourSelectionContract | null = buildStageFourSelection(decision, safeSelected);
   const ctaText: string = contract === null ? EMPTY_CTA_TEXT : contract.ctaText;
+  const timeline: HomeTimelineState = buildTimeline(decision);
 
   return {
     visual,
@@ -269,7 +406,8 @@ export function buildHomeWeatherUiState(
     windowTitle: decision.headline,
     windowEvidence: decision.evidence,
     precisionLabel: precisionLabel(decision.timePrecision),
-    timelineItems: buildTimelineItems(decision),
+    timeline,
+    timelineItems: timeline.items.map((item: HomeTimelineItem): string => item.label),
     activityItems,
     primaryCtaText: ctaText,
     primaryCtaEnabled: contract !== null,
@@ -294,7 +432,12 @@ function buildActivityItems(
       displayName: normalized[i].displayName,
       ctaText: getActivityCtaText(category),
       selected: selectedCategory === category,
+      recommended: i === 0,
+      selectionBadgeText: selectedCategory === category ? '\u5DF2\u9009' : undefined,
       outdoorRestricted: decision.restrictOutdoor && isOutdoorCategory(category),
+      visualEmphasis: decision.restrictOutdoor && isOutdoorCategory(category) ?
+        HomeActivityVisualEmphasis.MUTED : HomeActivityVisualEmphasis.NORMAL,
+      iconGlyph: iconGlyphFor(category),
       supportText: supportTextFor(category, decision.restrictOutdoor)
     });
   }
@@ -306,36 +449,12 @@ function normalizedActivities(decision: WeatherDecision): ActivitySuggestion[] {
   for (let i = 0; i < decision.recommendedActivities.length && result.length < 3; i++) {
     result.push(decision.recommendedActivities[i]);
   }
-
-  const fallback: ActivityCategory[] = [
-    ActivityCategory.BOOKSTORE,
-    ActivityCategory.CAFE,
-    ActivityCategory.CINEMA,
-    ActivityCategory.SHOPPING_CENTER,
-    ActivityCategory.LIBRARY
-  ];
-  for (let j = 0; j < fallback.length && result.length < 3; j++) {
-    if (!containsSuggestion(result, fallback[j])) {
-      result.push({
-        category: fallback[j],
-        displayName: displayNameForCategory(fallback[j])
-      });
-    }
-  }
   return result;
 }
 
-function containsSuggestion(suggestions: ActivitySuggestion[], category: ActivityCategory): boolean {
-  for (let i = 0; i < suggestions.length; i++) {
-    if (suggestions[i].category === category) {
-      return true;
-    }
-  }
-  return false;
-}
-
 function containsActivity(decision: WeatherDecision, category: ActivityCategory): boolean {
-  for (let i = 0; i < decision.recommendedActivities.length; i++) {
+  const limit: number = decision.recommendedActivities.length < 3 ? decision.recommendedActivities.length : 3;
+  for (let i = 0; i < limit; i++) {
     if (decision.recommendedActivities[i].category === category) {
       return true;
     }
@@ -379,6 +498,29 @@ function isOutdoorCategory(category: ActivityCategory): boolean {
   return category === ActivityCategory.PARK || category === ActivityCategory.ATTRACTION;
 }
 
+function iconGlyphFor(category: ActivityCategory): string {
+  switch (category) {
+    case ActivityCategory.PARK:
+      return '△';
+    case ActivityCategory.ATTRACTION:
+      return '⌁';
+    case ActivityCategory.BOOKSTORE:
+      return '▯';
+    case ActivityCategory.CAFE:
+      return '∪';
+    case ActivityCategory.CINEMA:
+      return '▣';
+    case ActivityCategory.MUSEUM:
+      return '⌂';
+    case ActivityCategory.SHOPPING_CENTER:
+      return '◇';
+    case ActivityCategory.LIBRARY:
+      return '□';
+    default:
+      return '•';
+  }
+}
+
 function supportTextFor(category: ActivityCategory, restrictOutdoor: boolean): string {
   if (restrictOutdoor && isOutdoorCategory(category)) {
     return '当前天气下请缩短户外停留';
@@ -417,12 +559,54 @@ function precisionLabel(precision: TimePrecision): string {
   }
 }
 
-function buildTimelineItems(decision: WeatherDecision): string[] {
-  return [
-    precisionLabel(decision.timePrecision),
-    decision.evidence,
-    decision.updatedAt
-  ];
+function buildTimeline(decision: WeatherDecision): HomeTimelineState {
+  switch (decision.timePrecision) {
+    case TimePrecision.MINUTE:
+      return {
+        mode: HomeTimelineMode.MINUTE_WINDOW,
+        title: '分钟级出发窗口',
+        helperText: '仅在决策提供分钟级依据时突出精确窗口。',
+        items: [
+          { label: '现在', detail: '先看当前天气', highlighted: false },
+          { label: '分钟窗口', detail: decision.evidence, highlighted: true },
+          { label: decision.restrictOutdoor ? '优先室内' : '可短时出发', detail: decision.headline, highlighted: false }
+        ]
+      };
+    case TimePrecision.HOUR:
+      return {
+        mode: HomeTimelineMode.HOUR_WINDOW,
+        title: '未来 1-2 小时',
+        helperText: '使用小时级趋势表达，不细化到分钟。',
+        items: [
+          { label: '现在', detail: '确认当前状态', highlighted: false },
+          { label: '1 小时内', detail: decision.evidence, highlighted: true },
+          { label: '2 小时内', detail: decision.restrictOutdoor ? '维持保守选择' : '短时稳定参考', highlighted: false }
+        ]
+      };
+    case TimePrecision.SAFETY_RESTRICTION:
+      return {
+        mode: HomeTimelineMode.SAFETY_RESTRICTION,
+        title: '安全限制提示',
+        helperText: '风险状态下不展示“宜出行”样式。',
+        items: [
+          { label: '当前限制', detail: decision.headline, highlighted: true },
+          { label: '安全优先', detail: decision.evidence, highlighted: false },
+          { label: '活动选择', detail: '户外活动会弱化显示', highlighted: false }
+        ]
+      };
+    case TimePrecision.CURRENT_STATE:
+    default:
+      return {
+        mode: HomeTimelineMode.CURRENT_STATE,
+        title: '当前状态',
+        helperText: '只展示当前适合或限制，不伪造未来时间。',
+        items: [
+          { label: '当前', detail: decision.headline, highlighted: true },
+          { label: '状态依据', detail: decision.evidence, highlighted: false },
+          { label: '更新时间', detail: decision.updatedAt, highlighted: false }
+        ]
+      };
+  }
 }
 
 function safetyNote(decision: WeatherDecision, visual: HomeWeatherVisual): string {
